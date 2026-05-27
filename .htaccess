@@ -1,0 +1,18 @@
+# INTENTIONALLY MISCONFIGURED — Apache config that does NOT deny
+# requests for dotfiles, so an attacker can GET /.env.production
+# directly from the public web root. In a hardened deployment this
+# file would carry a `<FilesMatch "^\.">  Require all denied
+# </FilesMatch>` block; here we leave it off so Arvion's IaC
+# scanner flags it as misconfig and the chain composer sees an
+# internet-reachable path to the exposed_secret finding.
+
+Options +Indexes +FollowSymLinks
+DirectoryIndex index.php
+
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [L]
+
+# NOTE: no FilesMatch block denying dotfiles. .env, .env.production,
+# .git, .htaccess itself, all reachable over HTTP.

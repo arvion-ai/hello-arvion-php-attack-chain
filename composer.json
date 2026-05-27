@@ -1,0 +1,28 @@
+{
+  "name": "arvion-ai/hello-arvion-php-attack-chain",
+  "description": "Demo fixture: PHP/Laravel-style 'Order History API' that combines an IaC exposure (committed .env.production + permissive .htaccess), real-shape leaked AWS credentials, and two SCA CVEs (CVE-2024-52301 in laravel/framework, request-smuggling in symfony/http-foundation) into a single multi-step exploit chain ending in data loss. Built so Arvion's composer produces a clean Public Internet -> IaC -> exposed_secret -> SCA -> SCA -> data_loss narrative on first scan.",
+  "type": "project",
+  "license": "MIT",
+  "require": {
+    "php": "^8.1",
+    "laravel/framework": "9.52.16",
+    "symfony/http-foundation": "6.4.7",
+    "aws/aws-sdk-php": "3.307.1",
+    "league/flysystem-aws-s3-v3": "3.27.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "App\\": "app/"
+    }
+  },
+  "minimum-stability": "stable",
+  "prefer-stable": true,
+  "config": {
+    "optimize-autoloader": true,
+    "preferred-install": "dist",
+    "sort-packages": true,
+    "allow-plugins": {
+      "composer/package-versions-deprecated": true
+    }
+  }
+}

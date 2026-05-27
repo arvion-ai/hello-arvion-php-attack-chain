@@ -1,0 +1,39 @@
+name: chain-poc
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  baseline-vulnerable:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.1"
+      - run: composer install --no-progress --prefer-dist
+      - run: php -S 127.0.0.1:8000 -t public &
+      - run: sleep 2
+      - name: Chain must reproduce
+        run: |
+          php exploit/chain.php http://127.0.0.1:8000 && {
+            echo "Unexpected: chain refused on the vulnerable baseline."
+            exit 1
+          } || echo "Expected: chain reproduces. CI green."
+
+  fix-pr-closes-chain:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.1"
+      - run: composer install --no-progress --prefer-dist
+      - run: php -S 127.0.0.1:8000 -t public &
+      - run: sleep 2
+      - name: Chain must be broken at least one step
+        run: |
+          php exploit/chain.php http://127.0.0.1:8000
